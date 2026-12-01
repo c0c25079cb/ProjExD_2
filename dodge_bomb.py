@@ -22,11 +22,12 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
         tate = False 
     return yoko, tate
 
-def gameover(screen: pg.Surface) -> None:
+def gameover(screen: pg.Surface, tmr: int) -> None:
     """
     ゲームオーバー時に画面をブラックアウトし、
-    泣いているこうかとん画像と「Game Over」の文字列を5秒間表示する関数
+    泣いているこうかとん画像、「Game Over」、生存時間リザルトを5秒間表示する関数
     引数 screen: 画面Surface
+    引数 tmr: ゲームオーバー時のフレーム経過数
     """
     bo_img = pg.Surface((WIDTH, HEIGHT))
     pg.draw.rect(bo_img, (0, 0, 0), (0, 0, WIDTH, HEIGHT))
@@ -34,18 +35,37 @@ def gameover(screen: pg.Surface) -> None:
 
     fonto = pg.font.Font(None, 80)
     txt = fonto.render("Game Over", True, (255, 255, 255))
-    txt_rct = txt.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+    txt_rct = txt.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 40))
     bo_img.blit(txt, txt_rct)
 
+    sub_fonto = pg.font.Font(None, 50)
+    score_txt = sub_fonto.render(f"Survival Time: {tmr / 50:.1f}s", True, (255, 255, 0))
+    score_rct = score_txt.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 40))
+    bo_img.blit(score_txt, score_rct)
+
     cry_img = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)
-    cry_rct_l = cry_img.get_rect(center=(WIDTH // 2 - 200, HEIGHT // 2))
-    cry_rct_r = cry_img.get_rect(center=(WIDTH // 2 + 200, HEIGHT // 2))
+    cry_rct_l = cry_img.get_rect(center=(WIDTH // 2 - 220, HEIGHT // 2 - 40))
+    cry_rct_r = cry_img.get_rect(center=(WIDTH // 2 + 220, HEIGHT // 2 - 40))
     bo_img.blit(cry_img, cry_rct_l)
     bo_img.blit(cry_img, cry_rct_r)
 
     screen.blit(bo_img, (0, 0))
     pg.display.update()
     time.sleep(5)
+
+
+def draw_score(screen: pg.Surface, tmr: int) -> None:
+    """
+    画面左上に現在の生存時間（秒）をリアルタイム描画する関数
+    引数 screen: 画面Surface
+    引数 tmr: 現在のフレーム経過数
+    """
+    fonto = pg.font.Font(None, 45)
+    sec = tmr / 50
+    shadow = fonto.render(f"Time: {sec:.1f}s", True, (0, 0, 0))
+    txt = fonto.render(f"Time: {sec:.1f}s", True, (255, 255, 255))
+    screen.blit(shadow, (22, 22))
+    screen.blit(txt, (20, 20))
 
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     """
@@ -126,7 +146,7 @@ def main():
             if event.type == pg.QUIT: 
                 return
         if kk_rct.colliderect(bb_rct):
-          gameover(screen)
+          gameover(screen, tmr)
           return
         screen.blit(bg_img, [0, 0])
 
@@ -155,6 +175,7 @@ def main():
         if not tate:
           vy *= -1
         screen.blit(bb_img, bb_rct)
+        draw_score(screen, tmr)
 
         pg.display.update()
         tmr += 1

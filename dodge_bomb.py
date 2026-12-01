@@ -1,6 +1,7 @@
 import os
 import random
 import sys
+import time
 import pygame as pg
 
 
@@ -19,6 +20,31 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     if obj_rct.top < 0 or HEIGHT < obj_rct.bottom: 
         tate = False 
     return yoko, tate
+
+def gameover(screen: pg.Surface) -> None:
+    """
+    ゲームオーバー時に画面をブラックアウトし、
+    泣いているこうかとん画像と「Game Over」の文字列を5秒間表示する関数
+    引数 screen: 画面Surface
+    """
+    bo_img = pg.Surface((WIDTH, HEIGHT))
+    pg.draw.rect(bo_img, (0, 0, 0), (0, 0, WIDTH, HEIGHT))
+    bo_img.set_alpha(200)
+
+    fonto = pg.font.Font(None, 80)
+    txt = fonto.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+    bo_img.blit(txt, txt_rct)
+
+    cry_img = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)
+    cry_rct_l = cry_img.get_rect(center=(WIDTH // 2 - 200, HEIGHT // 2))
+    cry_rct_r = cry_img.get_rect(center=(WIDTH // 2 + 200, HEIGHT // 2))
+    bo_img.blit(cry_img, cry_rct_l)
+    bo_img.blit(cry_img, cry_rct_r)
+
+    screen.blit(bo_img, (0, 0))
+    pg.display.update()
+    time.sleep(5)
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -49,7 +75,8 @@ def main():
             if event.type == pg.QUIT: 
                 return
         if kk_rct.colliderect(bb_rct):
-            return
+          gameover(screen)
+          return
         screen.blit(bg_img, [0, 0])
 
         key_lst = pg.key.get_pressed()
